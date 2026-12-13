@@ -31,8 +31,9 @@ def fatura_ver(
         odenecek_tutar   = toplam_matrah + toplam_kdv - toplam_iskonto
     else:
         kdv_bolen      = 1 + (kdv_orani / 100)
-        matrah         = fiyat / kdv_bolen
-        kdv            = fiyat - matrah
+        fiyat          = round(fiyat, 2)
+        matrah         = round(fiyat / kdv_bolen, 2)
+        kdv            = round(fiyat - matrah, 2)
         toplam_matrah  = matrah
         toplam_kdv     = kdv
         toplam_iskonto = 0.0
@@ -59,7 +60,7 @@ def fatura_ver(
         ]
 
     not_metni = fatura_notu
-    yaziyla   = tutar_yaziyla(odenecek_tutar)
+    yaziyla   = tutar_yaziyla(odenecek_tutar, para_birimi)
     if yaziyla not in not_metni:
         not_metni = f"{not_metni}\n{yaziyla}" if not_metni else yaziyla
 

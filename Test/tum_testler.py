@@ -11,6 +11,10 @@ def test_tutar_yaziyla():
     assert tutar_yaziyla(100) == "Yalnız Yüz Türk Lirası"
     assert tutar_yaziyla(1234.56) == "Yalnız Bin İki Yüz Otuz Dört Türk Lirası Elli Altı Kuruş"
     assert tutar_yaziyla(0) == "Yalnız Sıfır Türk Lirası"
+    assert tutar_yaziyla(99.999) == "Yalnız Yüz Türk Lirası"
+    assert tutar_yaziyla(2.675) == "Yalnız İki Türk Lirası Altmış Yedi Kuruş"  # f"{round(2.675, 2):.2f}" == "2.67"
+    assert tutar_yaziyla(1234.56, "USD") == "Yalnız Bin İki Yüz Otuz Dört ABD Doları Elli Altı Sent"
+    assert tutar_yaziyla(100, "JPY") == ""
 
 def test_komutlar_duzeltme():
     komutlar = Komutlar()
@@ -34,6 +38,15 @@ def test_fatura_ver_unit():
     assert fatura["hesaplanankdv"] == "20.00"
     assert fatura["odenecekTutar"] == "120.00"
     assert "Yalnız Yüz Yirmi Türk Lirası" in fatura["not"]
+
+def test_fatura_ver_toplam_tutar():
+    for kurus in range(1, 10001):
+        fatura = fatura_ver(fiyat=kurus / 100)
+        matrah, kdv, odenecek = (round(float(fatura[alan]) * 100) for alan in ("matrah", "hesaplanankdv", "odenecekTutar"))
+        assert matrah + kdv == odenecek == kurus
+
+    fatura = fatura_ver(fiyat=33.335, kdv_orani=0)
+    assert (fatura["matrah"], fatura["hesaplanankdv"], fatura["odenecekTutar"]) == ("33.34", "0.00", "33.34")
 
 @pytest.mark.integration
 def test_bilgilerim():
