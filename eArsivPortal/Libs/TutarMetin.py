@@ -4,6 +4,13 @@ BIRLER = ["", "Bir", "İki", "Üç", "Dört", "Beş", "Altı", "Yedi", "Sekiz", 
 ONLAR  = ["", "On", "Yirmi", "Otuz", "Kırk", "Elli", "Altmış", "Yetmiş", "Seksen", "Doksan"]
 BINLER = ["", "Bin", "Milyon", "Milyar", "Trilyon"]
 
+PARA_BIRIMLERI = {
+    "TRY" : ("Türk Lirası", "Kuruş"),
+    "USD" : ("ABD Doları", "Sent"),
+    "EUR" : ("Euro", "Sent"),
+    "GBP" : ("İngiliz Sterlini", "Peni")
+}
+
 def _ucbasamak_metin(sayi: int) -> str:
     yuzler_basamagi = sayi // 100
     onlar_basamagi  = (sayi % 100) // 10
@@ -23,21 +30,26 @@ def _ucbasamak_metin(sayi: int) -> str:
 
     return " ".join(parcalar).strip()
 
-def tutar_yaziyla(tutar: float | int | str) -> str:
+def tutar_yaziyla(tutar: float | int | str, para_birimi: str = "TRY") -> str:
     """
     Sayısal tutarı GİB fatura formatına uygun Türkçe metne çevirir.
     Örnek: 1234.56 -> "Yalnız Bin İki Yüz Otuz Dört Türk Lirası Elli Altı Kuruş"
+    Adı bilinmeyen para biriminde yanlış ad yazmamak için boş metin döner.
     """
+    if para_birimi not in PARA_BIRIMLERI:
+        return ""
+
+    birim, alt_birim = PARA_BIRIMLERI[para_birimi]
+
     try:
         tutar_float = float(tutar)
     except (ValueError, TypeError):
         return str(tutar)
 
-    lira  = int(abs(tutar_float))
-    kurus = int(round((abs(tutar_float) - lira) * 100))
+    lira, kurus = map(int, f"{round(abs(tutar_float), 2):.2f}".split("."))  # faturadaki rakamla aynı yuvarlama
 
     if lira == 0 and kurus == 0:
-        return "Yalnız Sıfır Türk Lirası"
+        return f"Yalnız Sıfır {birim}"
 
     lira_parcalari = []
     grup_index     = 0
@@ -59,10 +71,10 @@ def tutar_yaziyla(tutar: float | int | str) -> str:
     lira_parcalari.reverse()
     lira_metin = " ".join(lira_parcalari).strip() if lira_parcalari else "Sıfır"
 
-    metin_sonuc = f"Yalnız {lira_metin} Türk Lirası"
+    metin_sonuc = f"Yalnız {lira_metin} {birim}"
 
     if kurus > 0:
         kurus_metin = _ucbasamak_metin(kurus)
-        metin_sonuc += f" {kurus_metin} Kuruş"
+        metin_sonuc += f" {kurus_metin} {alt_birim}"
 
     return metin_sonuc
