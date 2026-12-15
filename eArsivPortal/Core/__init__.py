@@ -230,12 +230,23 @@ class eArsivPortal:
 
         return ""
 
+    def __tarih_araligi(self, baslangic_tarihi:str, bitis_tarihi:str) -> tuple[str, str]:
+        bugun     = datetime.now(timezone("Turkey")).strftime("%d/%m/%Y")
+        baslangic = baslangic_tarihi or bugun
+        bitis     = bitis_tarihi or bugun
+        # GİB ters aralıkta hata vermez, "data": None döner.
+        if datetime.strptime(baslangic, "%d/%m/%Y") > datetime.strptime(bitis, "%d/%m/%Y"):
+            raise eArsivPortalHatasi(f"Başlangıç tarihi ({baslangic}) bitiş tarihinden ({bitis}) sonra olamaz.")
+
+        return baslangic, bitis
+
     def faturalari_getir(self, baslangic_tarihi:str="01/05/2023", bitis_tarihi:str="28/05/2023") -> list[BaseModel]:
+        baslangic, bitis = self.__tarih_araligi(baslangic_tarihi, bitis_tarihi)
         istek = self.__kod_calistir(
             komut = self.komutlar.TASLAKLARI_GETIR,
             jp    = {
-                "baslangic" : baslangic_tarihi or datetime.now(timezone("Turkey")).strftime("%d/%m/%Y"),
-                "bitis"     : bitis_tarihi or datetime.now(timezone("Turkey")).strftime("%d/%m/%Y"),
+                "baslangic" : baslangic,
+                "bitis"     : bitis,
                 "hangiTip"  : "5000/30000",
                 "table"     : []
             }
@@ -352,11 +363,12 @@ class eArsivPortal:
         return self.__nesne_ver("GibSMSOnay", {"mesaj" : veri.get("msg")})
 
     def satınalma_faturalari_getir(self, baslangic_tarihi:str="01/05/2023", bitis_tarihi:str="28/05/2023", hourlySearch:str="NONE") -> list[BaseModel]:
+        baslangic, bitis = self.__tarih_araligi(baslangic_tarihi, bitis_tarihi)
         istek = self.__kod_calistir(
             komut = self.komutlar.ADIMA_KESILEN_BELGELERI_GETIR,
             jp    = {
-                "baslangic"            : baslangic_tarihi or datetime.now(timezone("Turkey")).strftime("%d/%m/%Y"),
-                "bitis"                : bitis_tarihi or datetime.now(timezone("Turkey")).strftime("%d/%m/%Y"),
+                "baslangic"            : baslangic,
+                "bitis"                : bitis,
                 "hourlySearchInterval" : hourlySearch,
                 "table"                : []
             }
