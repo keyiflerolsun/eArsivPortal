@@ -112,7 +112,7 @@ portal.fatura_olustur(
 
 #--------------------------------------------------------------#
 
-FaturaOlustur(ettn='8cb401e3-ca6d-442a-8389-894459372134')
+FaturaOlustur(ettn='8cb401e3-ca6d-442a-8389-894459372134', yeni=True)
 ```
 
 ```python

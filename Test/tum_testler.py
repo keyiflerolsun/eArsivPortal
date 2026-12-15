@@ -39,6 +39,13 @@ def test_fatura_ver_unit():
     assert fatura["odenecekTutar"] == "120.00"
     assert "Yalnız Yüz Yirmi Türk Lirası" in fatura["not"]
 
+def test_fatura_ver_saat_tarih_dolgusu():
+    fatura = fatura_ver(tarih="2/11/2026", saat="14:5:7")
+    assert fatura["faturaTarihi"] == "02/11/2026"
+    assert fatura["saat"] == "14:05:07"
+    with pytest.raises(ValueError):
+        fatura_ver(saat="25:00:00")
+
 def test_fatura_ver_toplam_tutar():
     for kurus in range(1, 10001):
         fatura = fatura_ver(fiyat=kurus / 100)

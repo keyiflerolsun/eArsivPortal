@@ -2,6 +2,7 @@
 
 from .KurGetir   import kurGetir
 from .TutarMetin import tutar_yaziyla
+from datetime    import datetime
 
 def fatura_ver(
     tarih:str         = "07/10/1995",
@@ -20,6 +21,10 @@ def fatura_ver(
     kdv_orani:int     = 20,
     kalemler:list[dict] = None
 ):
+    # GİB sıfır dolgusuz saati ("14:5:7") "Teknik bir hata oluştu. Hata kodu: 1-127" ile reddeder;
+    # geçersiz değer istek gönderilmeden ValueError verir.
+    tarih       = datetime.strptime(tarih, "%d/%m/%Y").strftime("%d/%m/%Y")
+    saat        = datetime.strptime(saat, "%H:%M:%S").strftime("%H:%M:%S")
     fatura_uuid = fatura_uuid or ""
     doviz       = "0" if para_birimi == "TRY" else str(kurGetir(para_birimi) or "0")
 

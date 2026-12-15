@@ -61,7 +61,7 @@ class eArsivPortal:
         return veri
 
     def giris_yap(self) -> bool | eArsivPortalHatasi:
-        istek = self.oturum.post(
+        istek      = self.oturum.post(
             url  = f"{self.url}/earsiv-services/assos-login",
             data = {
                 "assoscmd" : "login" if self.test_modu else "anologin",
@@ -109,7 +109,7 @@ class eArsivPortal:
                     "jp"       : dumps(jp)
                 }
             )
-            veri = istek.json()
+            veri  = istek.json()
 
             return self.__istek_ayristir(istek, veri)
         except OturumSuresiDoldu:
@@ -186,35 +186,49 @@ class eArsivPortal:
             **kwargs
         )
 
-        ettn      = ""
-        son_mesaj = None
-        basarili  = False
+        alici      = f"{fatura.get('aliciAdi')} {fatura.get('aliciSoyadi')}"
+        gonderildi = False
+        son_mesaj  = None
         for _ in range(max_tekrar):
-            istek = self.__kod_calistir(
+            # Her gönderimden önce bakılır: yeniden çalıştırılan betik ya da cevabı kaybolan istek
+            # aynı faturayı ikinci kez kesmez.
+            if ettn := self.__mevcut_fatura(fatura):
+                if not gonderildi:
+                    print(f"{alici} | Bu fatura zaten var ({ettn}), yeniden oluşturulmadı.")
+                return self.__nesne_ver("FaturaOlustur", {"ettn": ettn, "yeni": gonderildi})
+
+            istek      = self.__kod_calistir(
                 komut = self.komutlar.FATURA_OLUSTUR,
                 jp    = fatura
             )
-            son_mesaj = istek.get("data")
+            gonderildi = True
+            son_mesaj  = istek.get("data")
             if son_mesaj and "Faturanız başarıyla oluşturulmuştur." in str(son_mesaj):
-                basarili = True
-                try:
-                    taslaklar = self.faturalari_getir(
-                        baslangic_tarihi = fatura.get("faturaTarihi"),
-                        bitis_tarihi     = fatura.get("faturaTarihi")
-                    )
-                    for t in reversed(taslaklar):
-                        if t.aliciVknTckn == fatura.get("vknTckn"):
-                            ettn = t.ettn
-                            break
-                except Exception:
-                    ettn = fatura.get("faturaUuid") or ""
-                break
-            print(f"{fatura.get('aliciAdi')} {fatura.get('aliciSoyadi')} | {son_mesaj} | Yeniden Deneniyor..")
+                if ettn := self.__mevcut_fatura(fatura):
+                    return self.__nesne_ver("FaturaOlustur", {"ettn": ettn, "yeni": True})
+                raise eArsivPortalHatasi(f"{alici} | Fatura oluşturuldu ama taslaklarda bulunamadı.")
 
-        if not basarili:
-            raise eArsivPortalHatasi(f"Fatura oluşturulamadı: {son_mesaj}")
+            print(f"{alici} | {son_mesaj} | Yeniden Deneniyor..")
 
-        return self.__nesne_ver("FaturaOlustur", {"ettn": ettn or ""})
+        raise eArsivPortalHatasi(f"Fatura oluşturulamadı: {son_mesaj}")
+
+    def __mevcut_fatura(self, fatura:dict) -> str:
+        """Aynı gün, aynı alıcıya, aynı tutarla kesilmiş faturanın ETTN'i; yoksa boş metin."""
+        alici = fatura.get("aliciUnvan") or f"{fatura.get('aliciAdi')} {fatura.get('aliciSoyadi')}"
+        tutar = float(fatura.get("odenecekTutar"))
+
+        for taslak in self.faturalari_getir(fatura.get("faturaTarihi"), fatura.get("faturaTarihi")):
+            if taslak.aliciVknTckn != fatura.get("vknTckn") or " ".join(taslak.aliciUnvanAdSoyad.split()) != " ".join(alici.split()):
+                continue
+
+            # Taslak listesinde tutar yok; aynı kişiye aynı gün farklı tutarlı fatura kesilebildiği için HTML'den okunur.
+            html_tutar = Selector(self.fatura_html(taslak.ettn, taslak.onayDurumu)).xpath(
+                "normalize-space(//td/span[contains(text(), 'Ödenecek Tutar')]/../following-sibling::td)"
+            ).get().split()[0]
+            if float(html_tutar.replace(".", "").replace(",", ".")) == tutar:
+                return taslak.ettn
+
+        return ""
 
     def faturalari_getir(self, baslangic_tarihi:str="01/05/2023", bitis_tarihi:str="28/05/2023") -> list[BaseModel]:
         istek = self.__kod_calistir(
@@ -306,8 +320,8 @@ class eArsivPortal:
             komut = self.komutlar.TELEFONNO_SORGULA,
             jp    = {}
         )
-        telefon_veri = telefon_istek.get("data")
-        telefon_no   = telefon_veri.get("telefon")
+        telefon_veri  = telefon_istek.get("data")
+        telefon_no    = telefon_veri.get("telefon")
         if not telefon_no:
             return self.__nesne_ver("GibImza", {"oid": None})
 
