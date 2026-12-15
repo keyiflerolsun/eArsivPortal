@@ -363,6 +363,9 @@ class eArsivPortal:
             }
         )
         veri  = istek.get("data")
+        # Hatalı kod ya da OID'de GİB "error" vermez, başarısız mesajla döner; sessiz geçilirse faturalar onaysız kalır.
+        if "başarılı" not in str((veri or {}).get("msg")):
+            raise eArsivPortalHatasi(f"SMS onayı başarısız: {veri}")
 
         return self.__nesne_ver("GibSMSOnay", {"mesaj" : veri.get("msg")})
 
