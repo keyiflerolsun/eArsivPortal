@@ -6,7 +6,7 @@ from parsel       import Selector
 from pytz         import timezone
 from .Hatalar     import GirisYapilmadi, OturumSuresiDoldu, eArsivPortalHatasi
 from ..Libs       import legacy_session, Komut, Komutlar, fatura_ver
-from datetime     import datetime
+from datetime     import datetime, timedelta
 from json         import dumps
 from urllib.parse import quote
 from uuid         import uuid4
@@ -230,30 +230,34 @@ class eArsivPortal:
 
         return ""
 
-    def __tarih_araligi(self, baslangic_tarihi:str, bitis_tarihi:str) -> tuple[str, str]:
+    def __belgeleri_listele(self, komut:Komut, baslangic_tarihi:str, bitis_tarihi:str, jp:dict) -> list[BaseModel]:
         bugun     = datetime.now(timezone("Turkey")).strftime("%d/%m/%Y")
-        baslangic = baslangic_tarihi or bugun
-        bitis     = bitis_tarihi or bugun
+        baslangic = datetime.strptime(baslangic_tarihi or bugun, "%d/%m/%Y")
+        bitis     = datetime.strptime(bitis_tarihi or bugun, "%d/%m/%Y")
         # GİB ters aralıkta hata vermez, "data": None döner.
-        if datetime.strptime(baslangic, "%d/%m/%Y") > datetime.strptime(bitis, "%d/%m/%Y"):
-            raise eArsivPortalHatasi(f"Başlangıç tarihi ({baslangic}) bitiş tarihinden ({bitis}) sonra olamaz.")
+        if baslangic > bitis:
+            raise eArsivPortalHatasi(f"Başlangıç tarihi ({baslangic_tarihi}) bitiş tarihinden ({bitis_tarihi}) sonra olamaz.")
 
-        return baslangic, bitis
+        # Yayın portalı 7 günden uzun aralığı "data": [{"error": "Seçilen tarih aralığı 7 günden fazla olamaz!"}] ile reddeder.
+        belgeler = []
+        while baslangic <= bitis:
+            parca_sonu = min(baslangic + timedelta(days=6), bitis)
+            istek      = self.__kod_calistir(
+                komut = komut,
+                jp    = {**jp, "baslangic" : baslangic.strftime("%d/%m/%Y"), "bitis" : parca_sonu.strftime("%d/%m/%Y"), "table" : []}
+            )
+            veri       = istek.get("data") or []
+            for belge in veri:
+                if "error" in belge:
+                    raise eArsivPortalHatasi(belge["error"])
+                belgeler.append(self.__nesne_ver("Fatura", belge))
+
+            baslangic = parca_sonu + timedelta(days=1)
+
+        return belgeler
 
     def faturalari_getir(self, baslangic_tarihi:str="01/05/2023", bitis_tarihi:str="28/05/2023") -> list[BaseModel]:
-        baslangic, bitis = self.__tarih_araligi(baslangic_tarihi, bitis_tarihi)
-        istek = self.__kod_calistir(
-            komut = self.komutlar.TASLAKLARI_GETIR,
-            jp    = {
-                "baslangic" : baslangic,
-                "bitis"     : bitis,
-                "hangiTip"  : "5000/30000",
-                "table"     : []
-            }
-        )
-        veri  = istek.get("data")
-
-        return [self.__nesne_ver("Fatura", fatura) for fatura in veri]
+        return self.__belgeleri_listele(self.komutlar.TASLAKLARI_GETIR, baslangic_tarihi, bitis_tarihi, {"hangiTip": "5000/30000"})
 
     def fatura_html(self, ettn:str, onay_durumu:str="Onaylandı") -> str:
         istek = self.__kod_calistir(
@@ -363,19 +367,7 @@ class eArsivPortal:
         return self.__nesne_ver("GibSMSOnay", {"mesaj" : veri.get("msg")})
 
     def satınalma_faturalari_getir(self, baslangic_tarihi:str="01/05/2023", bitis_tarihi:str="28/05/2023", hourlySearch:str="NONE") -> list[BaseModel]:
-        baslangic, bitis = self.__tarih_araligi(baslangic_tarihi, bitis_tarihi)
-        istek = self.__kod_calistir(
-            komut = self.komutlar.ADIMA_KESILEN_BELGELERI_GETIR,
-            jp    = {
-                "baslangic"            : baslangic,
-                "bitis"                : bitis,
-                "hourlySearchInterval" : hourlySearch,
-                "table"                : []
-            }
-        )
-        veri  = istek.get("data")
-
-        return [self.__nesne_ver("Fatura", fatura) for fatura in veri]
+        return self.__belgeleri_listele(self.komutlar.ADIMA_KESILEN_BELGELERI_GETIR, baslangic_tarihi, bitis_tarihi, {"hourlySearchInterval": hourlySearch})
 
     def satinalma_faturalari_getir(self, baslangic_tarihi:str="01/05/2023", bitis_tarihi:str="28/05/2023", hourlySearch:str="NONE") -> list[BaseModel]:
         """satınalma_faturalari_getir fonksiyonu için ASCII takma ad."""
