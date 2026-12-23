@@ -101,8 +101,8 @@ faturalar = portal.faturalari_getir(
 [
     Fatura(
         belgeNumarasi='GIB2023000002672',
-        aliciVknTckn='16045751784',
-        aliciUnvanAdSoyad='Sercan AYDIN',
+        aliciVknTckn='11111111111',
+        aliciUnvanAdSoyad='Örnek ALICI',
         belgeTarihi='29-05-2023',
         belgeTuru='FATURA',
         onayDurumu='Silinmiş',
@@ -110,8 +110,8 @@ faturalar = portal.faturalari_getir(
     ),
     Fatura(
         belgeNumarasi='GIB2023000001918',
-        aliciVknTckn='16045751784',
-        aliciUnvanAdSoyad='Sercan AYDIN',
+        aliciVknTckn='11111111111',
+        aliciUnvanAdSoyad='Örnek ALICI',
         belgeTarihi='29-05-2023',
         belgeTuru='FATURA',
         onayDurumu='Onaylanmadı',
@@ -119,8 +119,8 @@ faturalar = portal.faturalari_getir(
     ),
     Fatura(
         belgeNumarasi='GIB2023000001919',
-        aliciVknTckn='16045751784',
-        aliciUnvanAdSoyad='Sercan AYDIN',
+        aliciVknTckn='11111111111',
+        aliciUnvanAdSoyad='Örnek ALICI',
         belgeTarihi='29-05-2023',
         belgeTuru='FATURA',
         onayDurumu='Onaylandı',
@@ -163,7 +163,7 @@ FaturaSil(mesaj='2 fatura başarıyla silindi.')
 ```python
 imza = portal.gib_imza()
 portal.gib_sms_onay(
-    faturalar = faturalar[3],
+    faturalar = faturalar[1],
     oid       = imza.oid,
     sifre     = input("SMS Doğrulama Kodu: ")
 )
