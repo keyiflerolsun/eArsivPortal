@@ -5,21 +5,21 @@ from .TutarMetin import tutar_yaziyla
 from datetime    import datetime
 
 def fatura_ver(
-    tarih:str         = "07/10/1995",
-    saat:str          = "14:28:37",
-    para_birimi:str   = "TRY",
-    vkn_veya_tckn:str = "11111111111",
-    ad:str            = "Ömer Faruk",
-    soyad:str         = "Sancak",
-    unvan:str         = "",
-    vergi_dairesi:str = "",
-    urun_adi:str      = "Python Yazılım Hizmeti",
-    fiyat:int | float = 100,
-    fatura_notu:str   = "— QNB Finansbank —\nTR70 0011 1000 0000 0118 5102 59\nÖmer Faruk Sancak",
-    fatura_uuid:str   = "",
-    fatura_tipi:str   = "SATIS",
-    kdv_orani:int     = 20,
-    kalemler:list[dict] = None
+    tarih         : str         = "07/10/1995",
+    saat          : str         = "14:28:37",
+    para_birimi   : str         = "TRY",
+    vkn_veya_tckn : str         = "11111111111",
+    ad            : str         = "Ömer Faruk",
+    soyad         : str         = "Sancak",
+    unvan         : str         = "",
+    vergi_dairesi : str         = "",
+    urun_adi      : str         = "Python Yazılım Hizmeti",
+    fiyat         : int | float = 100,
+    fatura_notu   : str         = "— QNB Finansbank —\nTR70 0011 1000 0000 0118 5102 59\nÖmer Faruk Sancak",
+    fatura_uuid   : str         = "",
+    fatura_tipi   : str         = "SATIS",
+    kdv_orani     : int         = 20,
+    kalemler      : list[dict]  = None
 ):
     # GİB sıfır dolgusuz saati ("14:5:7") "Teknik bir hata oluştu. Hata kodu: 1-127" ile reddeder;
     # geçersiz değer istek gönderilmeden ValueError verir.

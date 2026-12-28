@@ -65,8 +65,9 @@ def tutar_yaziyla(tutar: float | int | str, para_birimi: str = "TRY") -> str:
             else:
                 ek = f" {BINLER[grup_index]}" if BINLER[grup_index] else ""
                 lira_parcalari.append(f"{metin}{ek}".strip())
+
         gecici_lira //= 1000
-        grup_index += 1
+        grup_index   += 1
 
     lira_parcalari.reverse()
     lira_metin = " ".join(lira_parcalari).strip() if lira_parcalari else "Sıfır"
@@ -74,7 +75,7 @@ def tutar_yaziyla(tutar: float | int | str, para_birimi: str = "TRY") -> str:
     metin_sonuc = f"Yalnız {lira_metin} {birim}"
 
     if kurus > 0:
-        kurus_metin = _ucbasamak_metin(kurus)
+        kurus_metin  = _ucbasamak_metin(kurus)
         metin_sonuc += f" {kurus_metin} {alt_birim}"
 
     return metin_sonuc

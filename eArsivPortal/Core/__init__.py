@@ -39,6 +39,7 @@ class eArsivPortal:
             veri = {"mesaj": veri}
         elif not isinstance(veri, dict):
             veri = {"veri": veri}
+
         fields  = {k : (type(v) if v is not None else object, v) for k, v in veri.items()}
         __nesne = create_model(isim, **fields)
 
@@ -155,18 +156,18 @@ class eArsivPortal:
 
     def fatura_olustur(
         self,
-        tarih:str         = "07/10/1995",
-        saat:str          = "14:28:37",
-        para_birimi:str   = "TRY",
-        vkn_veya_tckn:str = "11111111111",
-        ad:str            = "Ömer Faruk",
-        soyad:str         = "Sancak",
-        unvan:str         = "",
-        vergi_dairesi:str = "",
-        urun_adi:str      = "Python Yazılım Hizmeti",
-        fiyat:int | float = 100,
-        fatura_notu:str   = "— QNB Finansbank —\nTR70 0011 1000 0000 0118 5102 59\nÖmer Faruk Sancak",
-        max_tekrar:int    = 3,
+        tarih         : str         = "07/10/1995",
+        saat          : str         = "14:28:37",
+        para_birimi   : str         = "TRY",
+        vkn_veya_tckn : str         = "11111111111",
+        ad            : str         = "Ömer Faruk",
+        soyad         : str         = "Sancak",
+        unvan         : str         = "",
+        vergi_dairesi : str         = "",
+        urun_adi      : str         = "Python Yazılım Hizmeti",
+        fiyat         : int | float = 100,
+        fatura_notu   : str         = "— QNB Finansbank —\nTR70 0011 1000 0000 0118 5102 59\nÖmer Faruk Sancak",
+        max_tekrar    : int         = 3,
         **kwargs
     ) -> BaseModel:
         kisi_bilgi = self.kisi_getir(vkn_veya_tckn)
@@ -195,6 +196,7 @@ class eArsivPortal:
             if ettn := self.__mevcut_fatura(fatura):
                 if not gonderildi:
                     print(f"{alici} | Bu fatura zaten var ({ettn}), yeniden oluşturulmadı.")
+
                 return self.__nesne_ver("FaturaOlustur", {"ettn": ettn, "yeni": gonderildi})
 
             istek      = self.__kod_calistir(
@@ -206,6 +208,7 @@ class eArsivPortal:
             if son_mesaj and "Faturanız başarıyla oluşturulmuştur." in str(son_mesaj):
                 if ettn := self.__mevcut_fatura(fatura):
                     return self.__nesne_ver("FaturaOlustur", {"ettn": ettn, "yeni": True})
+
                 raise eArsivPortalHatasi(f"{alici} | Fatura oluşturuldu ama taslaklarda bulunamadı.")
 
             print(f"{alici} | {son_mesaj} | Yeniden Deneniyor..")
@@ -250,6 +253,7 @@ class eArsivPortal:
             for belge in veri:
                 if "error" in belge:
                     raise eArsivPortalHatasi(belge["error"])
+
                 belgeler.append(self.__nesne_ver("Fatura", belge))
 
             baslangic = parca_sonu + timedelta(days=1)
