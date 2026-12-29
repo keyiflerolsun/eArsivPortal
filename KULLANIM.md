@@ -4,7 +4,7 @@ Kurulum ve genel bakış [README](README.md)'de.
 
 ## 📝 Kullanım
 
-### <a href="#"><img width="16" src="https://raw.githubusercontent.com/keyiflerolsun/eArsivPortal/main/.github/icons/python.svg"></a> Lib
+### <a href="#"><img width="16" src="https://raw.githubusercontent.com/keyiflerolsun/eArsivPortal/master/.github/icons/python.svg"></a> Lib
 
 ```python
 from eArsivPortal      import eArsivPortal
