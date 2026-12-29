@@ -28,7 +28,7 @@
 | `eArsivPortal/Core` | Portal istemcisi `eArsivPortal` (giriş, fatura, imza, SMS onayı) |
 | `eArsivPortal/Models`, `eArsivPortal/Libs` | Yanıt modelleri; yardımcılar (`tutar_yaziyla`) |
 | `Test/` | Testler (`pytest`) |
-| [KULLANIM.md](https://github.com/keyiflerolsun/eArsivPortal/blob/main/KULLANIM.md) | Bütün işlemlerin örnekli kullanımı |
+| [KULLANIM.md](https://github.com/keyiflerolsun/eArsivPortal/blob/master/KULLANIM.md) | Bütün işlemlerin örnekli kullanımı |
 
 ## Ne yapmak istiyorsan
 
@@ -37,7 +37,7 @@
 | Kur | `pip install eArsivPortal` |
 | Güncelle | `pip install -U eArsivPortal` |
 | İçe aktar, portala bağlan | `from eArsivPortal import eArsivPortal; portal = eArsivPortal(kullanici_kodu="33333301", sifre="1", test_modu=True)` |
-| Fatura kes, imzala, indir, sil | [KULLANIM.md](https://github.com/keyiflerolsun/eArsivPortal/blob/main/KULLANIM.md) |
+| Fatura kes, imzala, indir, sil | [KULLANIM.md](https://github.com/keyiflerolsun/eArsivPortal/blob/master/KULLANIM.md) |
 
 ## 🌐 Telif Hakkı ve Lisans
 
