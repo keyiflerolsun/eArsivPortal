@@ -27,7 +27,7 @@
 |---|---|
 | `eArsivPortal/Core` | Portal istemcisi `eArsivPortal` (giriş, fatura, imza, SMS onayı) |
 | `eArsivPortal/Models`, `eArsivPortal/Libs` | Yanıt modelleri; yardımcılar (`tutar_yaziyla`) |
-| `Test/` | Testler (`pytest`) |
+| `tests/` | Testler (`pytest`) |
 | [KULLANIM.md](https://github.com/keyiflerolsun/eArsivPortal/blob/master/KULLANIM.md) | Bütün işlemlerin örnekli kullanımı |
 
 ## Ne yapmak istiyorsan

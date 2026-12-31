@@ -75,6 +75,7 @@ class eArsivPortal:
         )
         veri       = istek.json()
         self.token = self.__istek_ayristir(istek, veri)["token"]
+
         return self.token is not None
 
     def cikis_yap(self) -> bool | eArsivPortalHatasi:
@@ -93,6 +94,7 @@ class eArsivPortal:
             return False
 
         self.token = None
+
         return True
 
     def __kod_calistir(self, komut:Komut, jp:dict):
