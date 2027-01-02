@@ -1,0 +1,7 @@
+# Kod standardının proje ayarı (Kekik.standart).
+
+[[project]]
+
+[project.own_client]
+"eArsivPortal/Core/__init__.py" = "bağımsız kütüphane, kendi TLS bağdaştırıcısı"
+"eArsivPortal/Libs/Oturum.py"   = "bağımsız kütüphane, kendi TLS bağdaştırıcısı"
